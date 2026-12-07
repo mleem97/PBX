@@ -425,3 +425,14 @@ PBX/
 - 📖 **FreePBX docs:** [wiki.freepbx.org](https://wiki.freepbx.org/) · 💬 [Community Forum](https://community.freepbx.org/) · 📞 [Asterisk docs](https://docs.asterisk.org/)
 
 License: MIT — see [LICENSE](LICENSE).
+
+### Asterisk source integrity
+
+All three Docker recipes download Asterisk over HTTPS and check the archive
+against the upstream SHA-256 file before extraction. An
+`ASTERISK_TARBALL_URL` override must be an official HTTPS
+`downloads.asterisk.org` stable release for the requested major version.
+The `-current` aliases are still mutable. This check is not a signature or
+SLSA attestation, and it does not attest the other build dependencies.
+
+Run the isolated download guard tests with `sh tests/fetch-asterisk.sh`.
