@@ -24,15 +24,14 @@ RUN apk update && apk add --no-cache \
     jansson-dev libxml2-dev util-linux-dev libedit-dev \
     unixodbc-dev alsa-lib-dev libogg-dev libvorbis-dev icu-dev curl-dev \
     libical-dev neon-dev libsrtp-dev spandsp-dev speex-dev speexdsp-dev zlib-dev \
-    curl wget git subversion
+    ca-certificates curl wget git subversion
 
 # Compile Asterisk (TARBALL_URL leer = <major>-current, sonst gepinntes Release)
 # NOTE: --libdir=/usr/lib so the musl loader finds libasteriskssl.so.1
 # (same root cause as Issue #1 on the Debian image).
+COPY scripts/fetch-asterisk.sh /usr/local/bin/fetch-asterisk.sh
 RUN mkdir -p /usr/src && cd /usr/src && \
-    TARBALL_URL="${ASTERISK_TARBALL_URL:-http://downloads.asterisk.org/pub/telephony/asterisk/asterisk-${ASTERISK_VERSION}-current.tar.gz}" && \
-    echo "Downloading $TARBALL_URL" && \
-    wget "$TARBALL_URL" -O asterisk.tar.gz && \
+    sh /usr/local/bin/fetch-asterisk.sh "$ASTERISK_VERSION" "$ASTERISK_TARBALL_URL" && \
     tar xzf asterisk.tar.gz && \
     cd asterisk-${ASTERISK_VERSION}*/ && \
     # musl (Alpine) has no BSD sys/cdefs.h macros (__P, __BEGIN_DECLS),

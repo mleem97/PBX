@@ -31,10 +31,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # HINWEIS: --libdir=/usr/lib, damit libasteriskssl.so.1 vom Loader
 # gefunden wird (Fix fuer Issue #1). /usr/lib/asterisk zusaetzlich
 # in ld.so.conf registrieren (Module + Rueckwaertskompatibilitaet).
+COPY scripts/fetch-asterisk.sh /usr/local/bin/fetch-asterisk.sh
 RUN cd /usr/src && \
-    TARBALL_URL="${ASTERISK_TARBALL_URL:-http://downloads.asterisk.org/pub/telephony/asterisk/asterisk-${ASTERISK_VERSION}-current.tar.gz}" && \
-    echo "Downloading $TARBALL_URL" && \
-    wget "$TARBALL_URL" -O asterisk.tar.gz && \
+    sh /usr/local/bin/fetch-asterisk.sh "$ASTERISK_VERSION" "$ASTERISK_TARBALL_URL" && \
     tar xzf asterisk.tar.gz && \
     cd asterisk-${ASTERISK_VERSION}*/ && \
     contrib/scripts/get_mp3_source.sh && \

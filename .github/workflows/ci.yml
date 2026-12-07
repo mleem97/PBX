@@ -26,11 +26,23 @@ env:
   IMAGE_NAME: mleem97/lnxr-freepbx
 
 jobs:
+  source-integrity:
+    name: Verify Asterisk source download guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: sh tests/fetch-asterisk.sh
+
   # ------------------------------------------------------------------
   # Build all tags for amd64 + arm64 and push to Docker Hub
   # (pull requests build only, without pushing).
   # ------------------------------------------------------------------
   build:
+    needs: source-integrity
     name: Build ${{ matrix.tag }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -56,19 +68,19 @@ jobs:
           - tag: "18"
             dockerfile: dockerfile.optimized
             asterisk: "18"
-            tarball: "http://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-18.26.4.tar.gz"
+            tarball: "https://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-18.26.4.tar.gz"
           - tag: 18-alpine
             dockerfile: dockerfile.alpine
             asterisk: "18"
-            tarball: "http://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-18.26.4.tar.gz"
+            tarball: "https://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-18.26.4.tar.gz"
           - tag: "19"
             dockerfile: dockerfile.optimized
             asterisk: "19"
-            tarball: "http://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-19.8.1.tar.gz"
+            tarball: "https://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-19.8.1.tar.gz"
           - tag: 19-alpine
             dockerfile: dockerfile.alpine
             asterisk: "19"
-            tarball: "http://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-19.8.1.tar.gz"
+            tarball: "https://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-19.8.1.tar.gz"
           - tag: "20"
             dockerfile: dockerfile.optimized
             asterisk: "20"

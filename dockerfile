@@ -39,9 +39,10 @@ RUN apt-get install -y --no-install-recommends \
 # Mit --libdir=/usr/lib/asterisk landete die Lib in einem
 # Verzeichnis ohne ld.so.conf-Eintrag -> Fehler aus Issue #1:
 # "error while loading shared libraries: libasteriskssl.so.1"
+COPY scripts/fetch-asterisk.sh /usr/local/bin/fetch-asterisk.sh
 RUN cd /usr/src && \
-    wget http://downloads.asterisk.org/pub/telephony/asterisk/asterisk-${ASTERISK_VERSION}-current.tar.gz && \
-    tar xvf asterisk-${ASTERISK_VERSION}-current.tar.gz && \
+    sh /usr/local/bin/fetch-asterisk.sh "$ASTERISK_VERSION" && \
+    tar xzf asterisk.tar.gz && \
     cd asterisk-${ASTERISK_VERSION}*/ && \
     contrib/scripts/get_mp3_source.sh && \
     ./configure --libdir=/usr/lib --with-pjproject-bundled --with-jansson-bundled --with-ssl && \
